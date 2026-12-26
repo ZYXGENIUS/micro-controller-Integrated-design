@@ -29,7 +29,7 @@ typedef struct {
     int first_echo, second_echo;
 } Scan;
 Motion aim_correction(int low, int high, int middle);
-Motion exit_adjustment(int first, int mid, int last);
+Motion exit_adjustment(int first, int mid, int last, int b_down);
 int confirmed_echo(Scan *s, int raw);
 int is_forward_motion(Motion m);
 #endif

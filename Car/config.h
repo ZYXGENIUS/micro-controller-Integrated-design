@@ -51,11 +51,12 @@
 #define BASE_LOST_GROUPS 4U /* Require sustained loss after acquiring the wall. */
 #define EDGE_SIDE_MIN_MM 100
 #define EXIT_GUARD_MM 155
-#define EDGE_GUARD_MM 170 /* Legs 04, 08, 09: react to a closing pair near the board. */
+#define EDGE_GUARD_MM 170 /* Legs 04, 09: react to a closing pair near the board. */
 #define EDGE_DROP_MM 4
 #define EXIT_SCAN_MIN_MM 190
 #define EXIT_CLOSE_MM 6
 #define EXIT_DRIFT_MM 10
+#define B_DOWN_DRIFT_MM 6 /* Leg 08: correct rising left range sooner. */
 #define EXIT_VEER_MS 160U
 #define EXIT_RIGHT_MS 130U /* Single-wheel correction while rolling. */
 #define EDGE_LEAD_MM 80U

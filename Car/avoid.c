@@ -67,15 +67,16 @@ Motion aim_correction(int low, int high, int middle)
 }
 
 /* Three confirmed readings at one servo angle, in time order. */
-Motion exit_adjustment(int first, int mid, int last)
+Motion exit_adjustment(int first, int mid, int last, int b_down)
 {
     if (first <= 0 || mid <= 0 || last <= 0 ||
         first > EDGE_NEAR_MM || mid > EDGE_NEAR_MM || last > EDGE_NEAR_MM ||
         abs(first - mid) > 30 || abs(mid - last) > 30) return STOP;
-    if (last <= EXIT_GUARD_MM && last <= first) return VEER_RIGHT;
+    if (!b_down && last <= EXIT_GUARD_MM && last <= first) return VEER_RIGHT;
     if (first > mid && mid > last && first - last >= EXIT_CLOSE_MM)
         return VEER_RIGHT;
-    if (first < mid && mid < last && last - first >= EXIT_DRIFT_MM &&
-        first > EXIT_SCAN_MIN_MM) return VEER_LEFT;
+    if (first < mid && mid < last &&
+        last - first >= (b_down ? B_DOWN_DRIFT_MM : EXIT_DRIFT_MM) &&
+        first > (b_down ? EXIT_GUARD_MM : EXIT_SCAN_MIN_MM)) return VEER_LEFT;
     return STOP;
 }

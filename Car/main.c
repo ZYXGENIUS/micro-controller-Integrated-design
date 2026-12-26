@@ -316,7 +316,8 @@ static const char *run_route(void)
         uint32_t far_at = 0;
         int first = leg_index == 0;
         int first_edge = leg_index == 1;
-        int fast_edge = leg_index == 3 || leg_index == 7 || leg_index == 8;
+        int b_down = leg_index == 7;
+        int fast_edge = leg_index == 3 || b_down || leg_index == 8;
         int base = leg_index == 4;
         int base_scanned = 0;
         uint32_t lost_at = 0;
@@ -452,7 +453,7 @@ static const char *run_route(void)
                 } else if (motion == FORWARD) {
                     sweep[count++] = mm;
                     if (count == 3) {
-                        Motion fix = exit_adjustment(sweep[0], sweep[1], sweep[2]);
+                        Motion fix = exit_adjustment(sweep[0], sweep[1], sweep[2], b_down);
                         count = 0;
                         /* Do not use the first oblique returns as A's bottom wall. */
                         if (base && !wall_mm_left) {
@@ -489,15 +490,15 @@ static const char *run_route(void)
                             apply_drive(fix, 100);
                         }
                         target = EDGE_SERVO_US;
-                        if (!base && fix == STOP && position == EDGE_SERVO_US &&
+                        if (!base && !b_down && fix == STOP && position == EDGE_SERVO_US &&
                             mm > EXIT_SCAN_MIN_MM && mm >= sweep[0] && (!follow_edge || wall_mm_left)) {
                             target += offset;
                             offset = -offset;
                         }
                     }
                 }
-                /* Legs 04, 08, 09: check adjacent readings even across three-sample groups. */
-                if (fast_edge) {
+                /* Legs 04, 09: check adjacent readings even across three-sample groups. */
+                if (fast_edge && !b_down) {
                     int drop = previous_left - mm;
                     previous_left = 0;
                     if (motion == FORWARD && position == EDGE_SERVO_US && mm > 0 &&
@@ -589,7 +590,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.16 CHECK", 0);
+    display_status("V2.17 CHECK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);
