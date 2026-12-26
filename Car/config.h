@@ -31,6 +31,7 @@
 #define PANEL_MS 1200U
 #define A_UP_MS 5580U /* Leg 06 including corrections. Run 26 turned early at 3720 ms. */
 #define A_UP_RIGHT_MS 780U /* Leg 06 only. Estimated 120 degrees at 1040 ms. */
+#define B_WEST_RIGHT_MS 750U /* Leg 07: leave a small margin for wall following. */
 
 #define RIGHT_90_MS 1040U /* Run 9 rolling single-wheel turn. */
 #define FIRST_WALL_MM 280
