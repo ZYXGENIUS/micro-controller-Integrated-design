@@ -29,7 +29,7 @@
 #define RIGHT_FORWARD_SIGN    1
 /* Initial estimates only. Calibrate from rolling starts. */
 #define PANEL_MS 1200U
-#define A_UP_MS 7440U /* Leg 06 including corrections. Run 26 turned early at 3720 ms. */
+#define A_UP_MS 5580U /* Leg 06 including corrections. Run 26 turned early at 3720 ms. */
 #define LEFT_90_MS 1040U /* Trial mirror of measured right turn. */
 #define RIGHT_90_MS 1040U /* Run 9 rolling single-wheel turn. */
 #define FIRST_WALL_MM 280
