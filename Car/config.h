@@ -49,7 +49,7 @@
 #define EDGE_CONFIRM_MM 150 /* Second echo may be closer than the first. */
 #define BASE_STABLE_MM 8 /* Leg 05: maximum spread of three normal readings. */
 #define BASE_NEAR_MM 300 /* Leg 05: allow a stable near pair after alignment. */
-#define BASE_LOST_GROUPS 4U /* Require sustained loss after acquiring the wall. */
+#define EDGE_LOST_GROUPS 4U /* Legs 05 and 08, only after acquiring the wall. */
 #define EDGE_SIDE_MIN_MM 100
 #define EXIT_GUARD_MM 155
 #define EDGE_GUARD_MM 170 /* Legs 04, 09: react to a closing pair near the board. */

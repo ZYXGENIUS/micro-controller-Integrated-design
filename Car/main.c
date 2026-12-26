@@ -512,12 +512,12 @@ static const char *run_route(void)
                 }
                 if (!follow_edge || position != EDGE_SERVO_US) continue;
                 if (base && !wall_mm_left) continue;
-                /* On A's bottom edge an opening may give no usable echo at all. */
-                if (base) {
+                /* Legs 05 and 08 may lose echoes entirely after the board ends. */
+                if ((base || b_down) && wall_mm_left) {
                     if (mm < 0) {
                         if (!scan.misses) lost_at = ticks_ms;
-                        if (++scan.misses >= BASE_LOST_GROUPS &&
-                            ticks_ms - lost_at >= EXIT_CLEAR_MS) break;
+                        if (++scan.misses >= EDGE_LOST_GROUPS &&
+                            ticks_ms - lost_at >= bottom_clear_ms) break;
                     } else scan.misses = 0;
                 }
                 /* Allow gaps between far echoes, but cancel on a real wall return. */
@@ -590,7 +590,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.18 CHECK", 0);
+    display_status("V2.19 CHECK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);
