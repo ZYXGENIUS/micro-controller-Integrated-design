@@ -43,6 +43,8 @@
 #define EXIT_CLEAR_MS 500U /* Leg 02, from the first of three far readings. */
 #define EDGE_SIDE_MIN_MM 100
 #define EXIT_GUARD_MM 155
+#define A_DOWN_GUARD_MM 170 /* Leg 04: react to a closing pair near the board. */
+#define A_DOWN_DROP_MM 4
 #define EXIT_SCAN_MIN_MM 190
 #define EXIT_CLOSE_MM 6
 #define EXIT_DRIFT_MM 10

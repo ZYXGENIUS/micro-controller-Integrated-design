@@ -313,6 +313,8 @@ static const char *run_route(void)
         uint32_t edge_at = 0;
         int first = leg_index == 0;
         int first_edge = leg_index == 1;
+        int after_corner = leg_index == 3;
+        int previous_left = 0;
         int sweep[3], offset = -ALIGN_SPAN_US;
         unsigned count = 0;
         int corner = leg_index == 2;
@@ -455,6 +457,19 @@ static const char *run_route(void)
                         }
                     }
                 }
+                /* Leg 04: check adjacent readings even across three-sample groups. */
+                if (after_corner) {
+                    int drop = previous_left - mm;
+                    previous_left = 0;
+                    if (motion == FORWARD && position == EDGE_SERVO_US && mm > 0 &&
+                        mm <= EDGE_NEAR_MM && target == EDGE_SERVO_US) {
+                        if (mm <= A_DOWN_GUARD_MM && drop >= A_DOWN_DROP_MM && drop <= 30) {
+                            count = 0;
+                            steer_at = ticks_ms;
+                            apply_drive(VEER_RIGHT, 100);
+                        } else previous_left = mm;
+                    }
+                }
                 if (!follow_edge || position != EDGE_SERVO_US) continue;
                 if (!wall_mm_left) {
                     if (mm > 0 && mm <= EDGE_NEAR_MM) {
@@ -515,7 +530,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.7 CHECK", 0);
+    display_status("V2.8 CHECK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);
