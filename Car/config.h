@@ -34,6 +34,7 @@
 #define RIGHT_90_MS 1040U /* Run 9 rolling single-wheel turn. */
 #define FIRST_WALL_MM 280
 #define FIRST_RIGHT_MS RIGHT_90_MS
+#define FIRST_LEFT_MS 700U /* Run 15: 1040 ms gave about 135 degrees. */
 /* Fixed left-facing position for edge and timed legs. Verify on the chassis. */
 #define EDGE_SERVO_US 2300
 #define EDGE_SETTLE_MS 350U
@@ -58,6 +59,7 @@
 #define EDGE_TIMEOUT_MS 10000U
 #define WALL_MM 350
 #define CORNER_STEP_MS 320U /* Stop at the next confirmed front reading. */
+#define CORNER_APPROACH_MS 600U /* Allow a fresh front pair after restarting. */
 #define APPROACH_MS 450U
 #define PROGRESS_MM 40
 #define RECEDING_MM 100

@@ -318,7 +318,6 @@ static const char *run_route(void)
         int sweep[3], offset = -ALIGN_SPAN_US;
         unsigned count = 0;
         int corner = leg_index == 2;
-        int need_side = corner;
         uint32_t step_at = start, paused_at = start;
         const char *error;
         uint32_t pin_at = start;
@@ -347,7 +346,7 @@ static const char *run_route(void)
             sample_if_due();
             if (log_failed || log_count >= LOG_LIMIT - 6U) return "LOG LIMIT";
             if (!first && front && reference_mm && motion == FORWARD &&
-                now - progress_at >= APPROACH_MS)
+                now - progress_at >= (corner ? CORNER_APPROACH_MS : APPROACH_MS))
                 return "NO APPROACH";
             if (leg->duration_ms && (!corner || motion == FORWARD) &&
                 now - start >= leg->duration_ms) {
@@ -404,12 +403,10 @@ static const char *run_route(void)
                         return "RANGE JUMP";
                     if (corner && mm <= OPEN_STOP_MM) return "BLOCKED";
                     if (mm <= wall_mm) break;
-                    if (corner && (need_side || (motion == FORWARD &&
-                        ticks_ms - step_at >= CORNER_STEP_MS))) {
+                    /* Move into view of the side panel before the first scan. */
+                    if (corner && motion == FORWARD && ticks_ms - step_at >= CORNER_STEP_MS) {
                         apply_drive(STOP, 0);
                         paused_at = ticks_ms;
-                        if (need_side) start = progress_at = paused_at;
-                        need_side = 0;
                         error = align_wall(&position, EDGE_SERVO_US, 0);
                         if (error) return error;
                         /* Resume only after a fresh, confirmed forward pair. */
@@ -531,7 +528,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.5 CHECK", 0);
+    display_status("V2.6 CHECK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);

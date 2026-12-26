@@ -6,7 +6,7 @@
 /* Start facing right on the map. Each turn follows the straight leg. */
 const Leg route[] = {
     {"01 A WEST",   0U,              FRONT_WALL, TURN_RIGHT, FIRST_RIGHT_MS},
-    {"02 A DOWN",   EDGE_TIMEOUT_MS, LEFT_EDGE,  TURN_LEFT,  LEFT_90_MS},
+    {"02 A DOWN",   EDGE_TIMEOUT_MS, LEFT_EDGE,  TURN_LEFT,  FIRST_LEFT_MS},
     {"03 A CORNER", PANELS(17),      FRONT_WALL, TURN_RIGHT, RIGHT_90_MS},
     {"04 A DOWN",   EDGE_TIMEOUT_MS, LEFT_EDGE,  TURN_LEFT,  LEFT_90_MS},
     {"05 A BASE",   EDGE_TIMEOUT_MS, LEFT_EDGE,  TURN_LEFT,  LEFT_90_MS},
