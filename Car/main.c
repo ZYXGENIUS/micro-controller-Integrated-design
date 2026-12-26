@@ -480,7 +480,9 @@ static const char *run_route(void)
                         }
                         candidate_mm = mm;
                     } else candidate_mm = 0;
-                } else if (both_empty || mm >= wall_mm_left + EDGE_OPENING_MM) {
+                } else if (both_empty || mm >= wall_mm_left + EDGE_OPENING_MM ||
+                           (rolling && clear_count >= 3 && mm >= wall_mm_left + EXIT_HOLD_MM)) {
+                    /* The recessed face of A gets closer as the rear clears the edge. */
                     if (!clear_count) edge_at = ticks_ms;
                     if (++clear_count == 3) display_status("CLEARING", 100);
                     if (clear_count >= 3 && ticks_ms - edge_at >= EDGE_CLEAR_MS) break;
@@ -523,7 +525,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.3 CHECK", 0);
+    display_status("V2.4 CHECK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);

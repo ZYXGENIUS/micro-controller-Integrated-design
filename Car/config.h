@@ -39,6 +39,7 @@
 #define EDGE_SETTLE_MS 350U
 #define EDGE_NEAR_MM 650
 #define EDGE_OPENING_MM 180
+#define EXIT_HOLD_MM 80 /* Leg 02 only, after three clear readings. */
 #define EDGE_SIDE_MIN_MM 100
 #define EXIT_GUARD_MM 155
 #define EXIT_SCAN_MIN_MM 190
