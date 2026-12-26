@@ -12,6 +12,7 @@ JLinkSettings.ini
 route_*.bin
 route_*.jlink
 route_*.csv
+/Car/Logs/
 *.zip
 __pycache__/
 Thumbs.db

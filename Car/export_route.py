@@ -1,5 +1,9 @@
 """Decode the Flash or SRAM snapshot taken by ReadCar.cmd."""
+import argparse
 import csv
+import re
+import subprocess
+from datetime import datetime
 import struct
 import sys
 from pathlib import Path
@@ -97,10 +101,82 @@ def runs(data):
     return sorted(logs)
 
 
-if __name__ == "__main__":
-    path = Path(sys.argv[1])
-    for seq, rows in runs(path.read_bytes()):
-        csv_path = path.with_name(path.stem + (f"_run{seq}" if seq else "") + ".csv")
+CAR = Path(__file__).resolve().parent
+
+
+def export(path, capture=False):
+    logs = runs(path.read_bytes())
+    for seq, rows in logs:
+        name = f"run{seq}" if capture else path.stem + (f"_run{seq}" if seq else "")
+        csv_path = path.with_name(name + ".csv")
         with csv_path.open("x", encoding="utf-8-sig", newline="") as out:
             csv.writer(out).writerows([FIELDS, *rows])
         print(csv_path, "leg", rows[-1][1], rows[-1][-1])
+    seq, rows = logs[-1]
+    print("Latest run", seq, "leg", rows[-1][1], rows[-1][-1])
+
+
+def capture(jlink):
+    folder = CAR / "Logs" / datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    folder.mkdir(parents=True)
+    print("Capture folder:", folder, flush=True)
+    script = folder / "read.jlink"
+    flash = folder / "flash.bin"
+    check = folder / "check.bin"
+    script.write_text("savebin flash.bin, 08006000, A000\n"
+                      "savebin check.bin, 08006000, A000\nexit\n", encoding="ascii")
+    result = subprocess.run(
+        [jlink, "-Device", "STM32F103C8", "-If", "SWD", "-Speed", "1000",
+         "-CommandFile", script.name], cwd=folder, check=False)
+    # This J-Link build can return 1 after both savebin commands succeed.
+    if result.returncode not in (0, 1):
+        raise ValueError(f"J-Link failed (exit {result.returncode})")
+    if not flash.is_file() or not check.is_file():
+        raise ValueError(f"Missing Flash snapshot (J-Link exit {result.returncode})")
+    if flash.stat().st_size != 0xA000 or flash.read_bytes() != check.read_bytes():
+        raise ValueError("Flash size or verification failed")
+    export(flash, capture=True)
+    if result.returncode == 1:
+        print("J-Link returned 1. Both 40960-byte reads match and decoded successfully.")
+    check.unlink()
+    script.unlink()
+    print("Local logs:", folder)
+
+
+def archive(source, version):
+    if not re.fullmatch(r"V\d+(?:\.\d+)*", version):
+        raise ValueError("Expected a firmware version such as V2.3")
+    source = source.resolve()
+    if (source.parent.parent != CAR / "Logs" or
+            not re.fullmatch(r"\d{8}_\d{6}_\d{6}", source.parent.name) or
+            not re.fullmatch(r"run\d+\.csv", source.name)):
+        raise ValueError("Select a run CSV from Car/Logs/<timestamp>/")
+    root = CAR.parent / "Docs" / "Logs"
+    data = source.read_bytes()
+    for existing in root.glob("*/*.csv"):
+        if existing.read_bytes().replace(b"\r\n", b"\n") == data.replace(b"\r\n", b"\n"):
+            print("Already archived:", existing)
+            return
+    dest = root / version / (source.parent.name + "_" + source.name)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with dest.open("xb") as out:
+        out.write(data)
+    print("Archived:", dest)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("snapshot", nargs="?", type=Path)
+    mode.add_argument("--capture", metavar="JLINK_EXE")
+    mode.add_argument("--archive", nargs=2, metavar=("CSV", "VERSION"))
+    args = parser.parse_args()
+    if args.capture:
+        try:
+            capture(args.capture)
+        except (OSError, ValueError) as error:
+            parser.exit(1, f"Capture error: {error}\n")
+    elif args.archive:
+        archive(Path(args.archive[0]), args.archive[1])
+    else:
+        export(args.snapshot)

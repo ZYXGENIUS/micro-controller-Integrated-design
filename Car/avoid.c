@@ -7,14 +7,14 @@
 const Leg route[] = {
     {"01 A WEST",   0U,              FRONT_WALL, TURN_RIGHT, FIRST_RIGHT_MS},
     {"02 A DOWN",   EDGE_TIMEOUT_MS, LEFT_EDGE,  TURN_LEFT,  LEFT_90_MS},
-    {"03 A CORNER", PANELS(17),      FRONT_WALL, TURN_RIGHT, RIGHT_90_MS},
+    {"03 A CORNER", PANELS(17),      FRONT_WALL, TURN_RIGHT, CORNER_RIGHT_MS},
     {"04 A DOWN",   EDGE_TIMEOUT_MS, LEFT_EDGE,  TURN_LEFT,  LEFT_90_MS},
     {"05 A BASE",   EDGE_TIMEOUT_MS, LEFT_EDGE,  TURN_LEFT,  LEFT_90_MS},
-    {"06 A UP",     PANELS(31),      LEFT_TIMED, TURN_RIGHT, RIGHT_90_MS},
-    {"07 B WEST",   PANELS(30),      FRONT_WALL, TURN_RIGHT, RIGHT_90_MS},
+    {"06 A UP",     A_UP_MS,         LEFT_TIMED, TURN_RIGHT, A_UP_RIGHT_MS},
+    {"07 B WEST",   PANELS(30),      FRONT_WALL, TURN_RIGHT, B_WEST_RIGHT_MS},
     {"08 B DOWN",   EDGE_TIMEOUT_MS, LEFT_EDGE,  TURN_LEFT,  LEFT_90_MS},
     {"09 B BASE",   EDGE_TIMEOUT_MS, LEFT_EDGE,  TURN_LEFT,  LEFT_90_MS},
-    {"10 B UP",     FINISH_MS,       LEFT_TIMED, STOP,       0}
+    {"10 B UP",     FINISH_MS,       LEFT_TIMED, TURN_RIGHT, FINISH_RIGHT_MS}
 };
 const unsigned leg_count = sizeof(route) / sizeof(route[0]);
 #include <stdlib.h>
@@ -67,34 +67,16 @@ Motion aim_correction(int low, int high, int middle)
 }
 
 /* Three confirmed readings at one servo angle, in time order. */
-Motion exit_adjustment(int first, int mid, int last)
+Motion exit_adjustment(int first, int mid, int last, int b_down)
 {
     if (first <= 0 || mid <= 0 || last <= 0 ||
         first > EDGE_NEAR_MM || mid > EDGE_NEAR_MM || last > EDGE_NEAR_MM ||
         abs(first - mid) > 30 || abs(mid - last) > 30) return STOP;
-    if (last <= EXIT_GUARD_MM && last <= first) return VEER_RIGHT;
+    if (!b_down && last <= EXIT_GUARD_MM && last <= first) return VEER_RIGHT;
     if (first > mid && mid > last && first - last >= EXIT_CLOSE_MM)
         return VEER_RIGHT;
-    if (first < mid && mid < last && last - first >= EXIT_DRIFT_MM &&
-        first > EXIT_SCAN_MIN_MM) return VEER_LEFT;
-    return STOP;
-}
-
-Motion follow_left(SideTrend *t, int mm)
-{
-    int change = mm - t->previous;
-    if (mm <= 0 || mm > EDGE_NEAR_MM || abs(change) > 30)
-        t->samples = 0;
-    if (mm <= 0 || mm > EDGE_NEAR_MM) return STOP;
-    if (!t->samples) {
-        t->first = mm;
-        t->drops = t->rises = 0;
-    } else if (change >= 2) ++t->rises;
-    else if (change <= -2) ++t->drops;
-    t->previous = mm;
-    if (++t->samples < 6) return STOP;
-    t->samples = 0;
-    if (t->drops >= 3 && t->first - mm >= DRIFT_MM) return VEER_RIGHT;
-    if (t->rises >= 3 && mm - t->first >= DRIFT_MM) return VEER_LEFT;
+    if (first < mid && mid < last &&
+        last - first >= (b_down ? B_DOWN_DRIFT_MM : EXIT_DRIFT_MM) &&
+        first > (b_down ? EXIT_GUARD_MM : EXIT_SCAN_MIN_MM)) return VEER_LEFT;
     return STOP;
 }

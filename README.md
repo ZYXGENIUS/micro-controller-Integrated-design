@@ -1,6 +1,6 @@
 # STM32 智能避障小车
 
-共同起点为 [V2.3 转后扫描与沿板纠偏](Car/README.md)。本版已通过 Keil 编译，全程实车验收待完成。
+**正式版 [V2.22](Car/README.md) 已实车跑完全程。** 2026-12-26 的 [Run 50 成功数据](Docs/Logs/V2.22/20261226_124107_194914_run50_SUCCESS.csv) 记录了十段行驶，47.058 秒完成末次右转并停车。数据异常说明见[实测记录](Docs/小车实测经验.md)。
 
 - 用 Keil µVision 和 Arm Compiler 5 打开 [主工程](Car/V02_Follow.uvprojx)，执行 Rebuild。芯片为 STM32F103C8T6，下载和调试使用 J-Link SWD。
 - 烧录前先导出要保留的 Flash 日志。使用 Car/ReadCar.cmd 时核对本机 JLink.exe 路径，安装 Python 3。复位约 3 秒后小车会起步，首次测试请架空车轮。
