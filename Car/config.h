@@ -35,7 +35,7 @@
 
 #define RIGHT_90_MS 1040U /* Run 9 rolling single-wheel turn. */
 #define FIRST_WALL_MM 280
-#define FIRST_RIGHT_MS RIGHT_90_MS
+#define FIRST_RIGHT_MS 950U /* Leg 01 only. Favor slight understeer to keep A in view. */
 #define LEFT_90_MS 700U /* Rolling left turns around A and B. */
 /* Fixed left-facing position for edge and timed legs. Verify on the chassis. */
 #define EDGE_SERVO_US 2300
