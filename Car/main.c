@@ -310,6 +310,7 @@ static const char *run_route(void)
         int target = front ? SERVO_CENTER_US : EDGE_SERVO_US;
         int wall_mm_left = 0, candidate_mm = 0;
         unsigned clear_count = 0;
+        unsigned clear_ms = EDGE_CLEAR_MS;
         uint32_t edge_at = 0;
         int wall_mm = leg_index == 0 ? FIRST_WALL_MM : WALL_MM;
         int first = leg_index == 0;
@@ -483,9 +484,14 @@ static const char *run_route(void)
                 } else if (both_empty || mm >= wall_mm_left + EDGE_OPENING_MM ||
                            (rolling && clear_count >= 3 && mm >= wall_mm_left + EXIT_HOLD_MM)) {
                     /* The recessed face of A gets closer as the rear clears the edge. */
-                    if (!clear_count) edge_at = ticks_ms;
+                    if (!clear_count) {
+                        edge_at = ticks_ms;
+                        clear_ms = rolling ? EXIT_CLEAR_MS : EDGE_CLEAR_MS;
+                    }
+                    /* Missing echoes alone cannot confirm the short clearance. */
+                    if (clear_count < 3 && both_empty) clear_ms = EDGE_CLEAR_MS;
                     if (++clear_count == 3) display_status("CLEARING", 100);
-                    if (clear_count >= 3 && ticks_ms - edge_at >= EDGE_CLEAR_MS) break;
+                    if (clear_count >= 3 && ticks_ms - edge_at >= clear_ms) break;
                 } else {
                     if (clear_count >= 3) display_status("WALL", 100);
                     clear_count = 0;
@@ -525,7 +531,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.4 CHECK", 0);
+    display_status("V2.5 CHECK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);
