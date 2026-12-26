@@ -33,9 +33,9 @@
 #define A_UP_RIGHT_MS 780U /* Leg 06 only. Estimated 120 degrees at 1040 ms. */
 #define B_WEST_RIGHT_MS 750U /* Leg 07: leave a small margin for wall following. */
 
-#define RIGHT_90_MS 1040U /* Run 9 rolling single-wheel turn. */
+#define CORNER_RIGHT_MS 832U /* Leg 03: 80% of 1040 ms. */
 #define FIRST_WALL_MM 280
-#define FIRST_RIGHT_MS 950U /* Leg 01 only. Favor slight understeer to keep A in view. */
+#define FIRST_RIGHT_MS 760U /* Leg 01: 80% of 950 ms. */
 #define LEFT_90_MS 700U /* Rolling left turns around A and B. */
 /* Fixed left-facing position for edge and timed legs. Verify on the chassis. */
 #define EDGE_SERVO_US 2300
