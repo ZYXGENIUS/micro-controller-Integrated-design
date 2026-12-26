@@ -570,6 +570,7 @@ static const char *run_route(void)
             /* Hold the current angle through the chassis turn. */
         }
         apply_drive(STOP, 0);
+        if (leg_index + 1U == leg_count) return "END";
     }
     return "END";
 }
@@ -590,7 +591,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.19 CHECK", 0);
+    display_status("V2.20 CHECK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);

@@ -77,5 +77,6 @@
 #define RECEDING_MM 100
 #define OPEN_STOP_MM 220
 #define BRAKE_MM 100
-#define FINISH_MS (PANEL_MS * 2U)
+#define FINISH_MS (PANEL_MS * 3U)
+#define FINISH_RIGHT_MS 780U /* Match the rolling right turn after leg 06. */
 #endif

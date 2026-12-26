@@ -14,7 +14,7 @@ const Leg route[] = {
     {"07 B WEST",   PANELS(30),      FRONT_WALL, TURN_RIGHT, B_WEST_RIGHT_MS},
     {"08 B DOWN",   EDGE_TIMEOUT_MS, LEFT_EDGE,  TURN_LEFT,  LEFT_90_MS},
     {"09 B BASE",   EDGE_TIMEOUT_MS, LEFT_EDGE,  TURN_LEFT,  LEFT_90_MS},
-    {"10 B UP",     FINISH_MS,       LEFT_TIMED, STOP,       0}
+    {"10 B UP",     FINISH_MS,       LEFT_TIMED, TURN_RIGHT, FINISH_RIGHT_MS}
 };
 const unsigned leg_count = sizeof(route) / sizeof(route[0]);
 #include <stdlib.h>
