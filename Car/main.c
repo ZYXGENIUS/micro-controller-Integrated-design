@@ -146,7 +146,7 @@ static void apply_drive_mode(Motion m, int duty)
         wheels(VEER_LEFT_INNER_DUTY, duty);
         break;
     case VEER_RIGHT:
-        wheels(duty, leg_index == 1 ? 0 : VEER_RIGHT_INNER_DUTY);
+        wheels(duty, 0);
         break;
     case REVERSE:    wheels(-duty, -duty); break;
     case TURN_LEFT:  wheels(0, duty); break;
@@ -301,7 +301,6 @@ static const char *run_route(void)
     for (leg_index = 0; leg_index < leg_count; ++leg_index) {
         const Leg *leg = &route[leg_index];
         Scan scan = {0};
-        SideTrend trend = {0};
         uint32_t steer_at = 0;
         uint32_t start = ticks_ms, progress_at = start;
         int reference_mm = 0;
@@ -312,12 +311,12 @@ static const char *run_route(void)
         unsigned clear_count = 0;
         unsigned clear_ms = EDGE_CLEAR_MS;
         uint32_t edge_at = 0;
-        int wall_mm = leg_index == 0 ? FIRST_WALL_MM : WALL_MM;
         int first = leg_index == 0;
-        int rolling = leg_index == 1;
+        int first_edge = leg_index == 1;
         int sweep[3], offset = -ALIGN_SPAN_US;
         unsigned count = 0;
         int corner = leg_index == 2;
+        int wall_mm = first ? FIRST_WALL_MM : (corner ? CORNER_WALL_MM : WALL_MM);
         uint32_t step_at = start, paused_at = start;
         const char *error;
         uint32_t pin_at = start;
@@ -327,7 +326,7 @@ static const char *run_route(void)
         else display_left(-1);
         left_mm = center_mm = right_mm = -1;
         if (!first && !corner) {
-            if (rolling) {
+            if (!front) {
                 display_status("AIM LEFT", 0);
                 left_mm = scan_at(&position, target, 0);
                 if (left_mm > 0 && left_mm < EDGE_SIDE_MIN_MM) return "SIDE CLOSE";
@@ -342,7 +341,7 @@ static const char *run_route(void)
         for (;;) {
             uint32_t now = ticks_ms;
             int raw, mm, both_empty;
-            unsigned settle = (first || rolling) ? SERVO_SETTLE_MS : EDGE_SETTLE_MS;
+            unsigned settle = (first || !front) ? SERVO_SETTLE_MS : EDGE_SETTLE_MS;
             sample_if_due();
             if (log_failed || log_count >= LOG_LIMIT - 6U) return "LOG LIMIT";
             if (!first && front && reference_mm && motion == FORWARD &&
@@ -356,8 +355,7 @@ static const char *run_route(void)
             }
             update_boost(now);
             if ((motion == VEER_RIGHT || motion == VEER_LEFT) &&
-                now - steer_at >= (!rolling ? VEER_MS :
-                    (motion == VEER_RIGHT ? EXIT_RIGHT_MS : EXIT_VEER_MS)))
+                now - steer_at >= (motion == VEER_RIGHT ? EXIT_RIGHT_MS : EXIT_VEER_MS))
                 apply_drive(FORWARD, 100);
             /* Read the actual motor GPIO levels, not just the timer registers. */
             if (motion == FORWARD && now - pin_at >= 250U) {
@@ -435,40 +433,29 @@ static const char *run_route(void)
                 left_mm = mm;
                 display_left(mm);
                 if (mm > 0 && mm < EDGE_SIDE_MIN_MM) return "SIDE CLOSE";
-                if (rolling) {
-                    /* Keep edge detection on the normal beam. Never mix angles. */
-                    if (mm <= 0 || mm > EDGE_NEAR_MM || clear_count ||
-                        (wall_mm_left && mm >= wall_mm_left + EDGE_OPENING_MM)) {
+                /* Keep edge detection on the normal beam. Never mix angles. */
+                if (mm <= 0 || mm > EDGE_NEAR_MM || clear_count ||
+                    (wall_mm_left && mm >= wall_mm_left + EDGE_OPENING_MM)) {
+                    count = 0;
+                    target = EDGE_SERVO_US;
+                } else if (motion == FORWARD) {
+                    sweep[count++] = mm;
+                    if (count == 3) {
+                        Motion fix = exit_adjustment(sweep[0], sweep[1], sweep[2]);
                         count = 0;
+                        if (fix != STOP) {
+                            steer_at = ticks_ms;
+                            apply_drive(fix, 100);
+                        }
                         target = EDGE_SERVO_US;
-                    } else if (motion == FORWARD) {
-                        sweep[count++] = mm;
-                        if (count == 3) {
-                            Motion fix = exit_adjustment(sweep[0], sweep[1], sweep[2]);
-                            count = 0;
-                            if (fix != STOP) {
-                                steer_at = ticks_ms;
-                                apply_drive(fix, 100);
-                            }
-                            target = EDGE_SERVO_US;
-                            if (fix == STOP && position == EDGE_SERVO_US &&
-                                mm > EXIT_SCAN_MIN_MM && mm >= sweep[0] && wall_mm_left) {
-                                target += offset;
-                                offset = -offset;
-                            }
+                        if (fix == STOP && position == EDGE_SERVO_US &&
+                            mm > EXIT_SCAN_MIN_MM && mm >= sweep[0] && (!follow_edge || wall_mm_left)) {
+                            target += offset;
+                            offset = -offset;
                         }
                     }
-                    if (position != EDGE_SERVO_US) continue;
-                } else if (boosting || clear_count || (wall_mm_left && mm >= wall_mm_left + EDGE_OPENING_MM) || (steer_at && ticks_ms - steer_at < DRIFT_COOLDOWN_MS)) {
-                    trend.samples = 0;
-                } else {
-                    Motion adjustment = follow_left(&trend, mm);
-                    if (adjustment != STOP) {
-                        steer_at = ticks_ms;
-                        apply_drive(adjustment, 100);
-                    }
                 }
-                if (!follow_edge) continue;
+                if (!follow_edge || position != EDGE_SERVO_US) continue;
                 if (!wall_mm_left) {
                     if (mm > 0 && mm <= EDGE_NEAR_MM) {
                         if (candidate_mm && mm <= candidate_mm + AGREE_MM &&
@@ -479,11 +466,11 @@ static const char *run_route(void)
                         candidate_mm = mm;
                     } else candidate_mm = 0;
                 } else if (both_empty || mm >= wall_mm_left + EDGE_OPENING_MM ||
-                           (rolling && clear_count >= 3 && mm >= wall_mm_left + EXIT_HOLD_MM)) {
+                           (first_edge && clear_count >= 3 && mm >= wall_mm_left + EXIT_HOLD_MM)) {
                     /* The recessed face of A gets closer as the rear clears the edge. */
                     if (!clear_count) {
                         edge_at = ticks_ms;
-                        clear_ms = rolling ? EXIT_CLEAR_MS : EDGE_CLEAR_MS;
+                        clear_ms = first_edge ? EXIT_CLEAR_MS : EDGE_CLEAR_MS;
                     }
                     /* Missing echoes alone cannot confirm the short clearance. */
                     if (clear_count < 3 && both_empty) clear_ms = EDGE_CLEAR_MS;
@@ -528,7 +515,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.6 CHECK", 0);
+    display_status("V2.7 CHECK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);

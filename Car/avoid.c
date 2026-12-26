@@ -79,22 +79,3 @@ Motion exit_adjustment(int first, int mid, int last)
         first > EXIT_SCAN_MIN_MM) return VEER_LEFT;
     return STOP;
 }
-
-Motion follow_left(SideTrend *t, int mm)
-{
-    int change = mm - t->previous;
-    if (mm <= 0 || mm > EDGE_NEAR_MM || abs(change) > 30)
-        t->samples = 0;
-    if (mm <= 0 || mm > EDGE_NEAR_MM) return STOP;
-    if (!t->samples) {
-        t->first = mm;
-        t->drops = t->rises = 0;
-    } else if (change >= 2) ++t->rises;
-    else if (change <= -2) ++t->drops;
-    t->previous = mm;
-    if (++t->samples < 6) return STOP;
-    t->samples = 0;
-    if (t->drops >= 3 && t->first - mm >= DRIFT_MM) return VEER_RIGHT;
-    if (t->rises >= 3 && mm - t->first >= DRIFT_MM) return VEER_LEFT;
-    return STOP;
-}

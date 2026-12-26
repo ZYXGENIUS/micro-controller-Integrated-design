@@ -17,7 +17,6 @@
 #define AGREE_MM              70
 /* TIM4 PWM2: 0 = full drive, 900 = off at 72 MHz. */
 #define VEER_LEFT_INNER_DUTY  90
-#define VEER_RIGHT_INNER_DUTY 90
 #define RIGHT_CRUISE_TICKS 0U
 #define LEFT_CRUISE_TICKS  0U
 #define START_BOOST_MS      280U
@@ -58,6 +57,7 @@
 #define CRUISE_MM_S 170U
 #define EDGE_TIMEOUT_MS 10000U
 #define WALL_MM 350
+#define CORNER_WALL_MM 280 /* Leg 03 only. Run 16 turned early at 346 mm. */
 #define CORNER_STEP_MS 320U /* Stop at the next confirmed front reading. */
 #define CORNER_APPROACH_MS 600U /* Allow a fresh front pair after restarting. */
 #define APPROACH_MS 450U
@@ -65,8 +65,5 @@
 #define RECEDING_MM 100
 #define OPEN_STOP_MM 220
 #define BRAKE_MM 100
-#define DRIFT_MM 12
-#define DRIFT_COOLDOWN_MS 650U
-#define VEER_MS 100U
 #define FINISH_MS (PANEL_MS * 2U)
 #endif
