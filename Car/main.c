@@ -316,6 +316,8 @@ static const char *run_route(void)
         int first = leg_index == 0;
         int first_edge = leg_index == 1;
         int after_corner = leg_index == 3;
+        int bottom_edge = after_corner || leg_index == 4;
+        unsigned bottom_clear_ms = after_corner ? A_BOTTOM_CLEAR_MS : EXIT_CLEAR_MS;
         int previous_left = 0;
         int sweep[3], offset = -ALIGN_SPAN_US;
         unsigned count = 0;
@@ -357,8 +359,7 @@ static const char *run_route(void)
                 if (front) return "WALL MISS";
                 break;
             }
-            /* Beyond A's bottom edge there may be no further side echoes. */
-            if (far_count >= 3 && now - far_at >= EXIT_CLEAR_MS) break;
+            if (far_count >= 2 && now - far_at >= bottom_clear_ms) break;
             update_boost(now);
             if ((motion == VEER_RIGHT || motion == VEER_LEFT) &&
                 now - steer_at >= (motion == VEER_RIGHT ? EXIT_RIGHT_MS : EXIT_VEER_MS))
@@ -475,16 +476,16 @@ static const char *run_route(void)
                     }
                 }
                 if (!follow_edge || position != EDGE_SERVO_US) continue;
-                /* A preceding empty pair must not lock leg 04 into the long timer. */
-                if (after_corner && wall_mm_left) {
-                    if (mm >= wall_mm_left + EDGE_OPENING_MM) {
-                        if (!far_count) far_at = ticks_ms;
-                        ++far_count;
-                    } else if (mm < 0 && far_count >= 3) {
-                        continue;
-                    } else {
+                /* Allow gaps between far echoes, but cancel on a real wall return. */
+                if (bottom_edge && wall_mm_left && mm > 0) {
+                    if (far_count == 1 && ticks_ms - far_at > A_EDGE_PAIR_MS)
                         far_count = 0;
-                    }
+                    if (far_count && mm >= wall_mm_left + A_EDGE_CONFIRM_MM)
+                        far_count = 2;
+                    else if (mm >= wall_mm_left + EDGE_OPENING_MM) {
+                        far_at = ticks_ms;
+                        far_count = 1;
+                    } else far_count = 0;
                 }
                 if (!wall_mm_left) {
                     if (mm > 0 && mm <= EDGE_NEAR_MM) {
@@ -545,7 +546,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.10 CHECK", 0);
+    display_status("V2.11 CHECK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);
