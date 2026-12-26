@@ -2,6 +2,7 @@
 #include "config.h"
 #include "avoid.h"
 #include "display.h"
+#include <stdlib.h>
 
 
 /* Watch these in Keil while testing the route. */
@@ -316,7 +317,9 @@ static const char *run_route(void)
         int first = leg_index == 0;
         int first_edge = leg_index == 1;
         int after_corner = leg_index == 3;
-        int bottom_edge = after_corner || leg_index == 4;
+        int base = leg_index == 4;
+        int base_scanned = 0;
+        int bottom_edge = after_corner || base;
         unsigned bottom_clear_ms = after_corner ? A_BOTTOM_CLEAR_MS : EXIT_CLEAR_MS;
         int previous_left = 0;
         int sweep[3], offset = -ALIGN_SPAN_US;
@@ -350,6 +353,7 @@ static const char *run_route(void)
             unsigned settle = (first || !front) ? SERVO_SETTLE_MS : EDGE_SETTLE_MS;
             sample_if_due();
             if (log_failed || log_count >= LOG_LIMIT - 6U) return "LOG LIMIT";
+            if (base && !wall_mm_left && now - start >= BASE_SEEK_MS) return "NO WALL";
             if (!first && front && reference_mm && motion == FORWARD &&
                 now - progress_at >= (corner ? CORNER_APPROACH_MS : APPROACH_MS))
                 return "NO APPROACH";
@@ -450,6 +454,33 @@ static const char *run_route(void)
                     if (count == 3) {
                         Motion fix = exit_adjustment(sweep[0], sweep[1], sweep[2]);
                         count = 0;
+                        /* Do not use the first oblique returns as A's bottom wall. */
+                        if (base && !wall_mm_left) {
+                            if (fix == STOP && abs(sweep[0] - sweep[1]) <= BASE_STABLE_MM &&
+                                abs(sweep[1] - mm) <= BASE_STABLE_MM &&
+                                abs(sweep[0] - mm) <= BASE_STABLE_MM) {
+                                wall_mm_left = (sweep[0] + sweep[1] + mm) / 3;
+                                display_status("WALL", 100);
+                                continue;
+                            }
+                            if (!base_scanned) {
+                                base_scanned = 1;
+                                apply_drive(STOP, 0);
+                                paused_at = ticks_ms;
+                                error = align_wall(&position, EDGE_SERVO_US, 0);
+                                if (error) return error;
+                                start += ticks_ms - paused_at;
+                                last_ping = pin_at = ticks_ms;
+                                shown = STOP;
+                                apply_drive(FORWARD, 100);
+                                continue;
+                            }
+                            if (fix == STOP) {
+                                sweep[0] = sweep[1];
+                                sweep[1] = mm;
+                                count = 2;
+                            }
+                        }
                         if (fix != STOP) {
                             steer_at = ticks_ms;
                             apply_drive(fix, 100);
@@ -476,6 +507,7 @@ static const char *run_route(void)
                     }
                 }
                 if (!follow_edge || position != EDGE_SERVO_US) continue;
+                if (base && !wall_mm_left) continue;
                 /* Allow gaps between far echoes, but cancel on a real wall return. */
                 if (bottom_edge && wall_mm_left && mm > 0) {
                     if (far_count == 1 && ticks_ms - far_at > A_EDGE_PAIR_MS)
@@ -546,7 +578,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.11 CHECK", 0);
+    display_status("V2.12 CHECK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);

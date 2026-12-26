@@ -44,6 +44,8 @@
 #define A_BOTTOM_CLEAR_MS 400U /* Leg 04. */
 #define A_EDGE_PAIR_MS 700U /* Maximum gap between valid far echoes. */
 #define A_EDGE_CONFIRM_MM 150 /* Second echo may be closer than the first. */
+#define BASE_STABLE_MM 8 /* Leg 05: maximum spread of three normal readings. */
+#define BASE_SEEK_MS 2000U /* Driving time allowed to acquire A's bottom wall. */
 #define EDGE_SIDE_MIN_MM 100
 #define EXIT_GUARD_MM 155
 #define A_DOWN_GUARD_MM 170 /* Leg 04: react to a closing pair near the board. */
