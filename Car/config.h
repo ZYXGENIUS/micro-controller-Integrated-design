@@ -30,11 +30,12 @@
 /* Initial estimates only. Calibrate from rolling starts. */
 #define PANEL_MS 1200U
 #define A_UP_MS 5580U /* Leg 06 including corrections. Run 26 turned early at 3720 ms. */
-#define LEFT_90_MS 1040U /* Trial mirror of measured right turn. */
+#define A_UP_RIGHT_MS 780U /* Leg 06 only. Estimated 120 degrees at 1040 ms. */
+
 #define RIGHT_90_MS 1040U /* Run 9 rolling single-wheel turn. */
 #define FIRST_WALL_MM 280
 #define FIRST_RIGHT_MS RIGHT_90_MS
-#define A_LEFT_MS 700U /* Rolling left turns around A. */
+#define LEFT_90_MS 700U /* Rolling left turns around A and B. */
 /* Fixed left-facing position for edge and timed legs. Verify on the chassis. */
 #define EDGE_SERVO_US 2300
 #define EDGE_SETTLE_MS 350U
@@ -42,16 +43,16 @@
 #define EDGE_OPENING_MM 180
 #define EXIT_HOLD_MM 80 /* Leg 02 only, after three clear readings. */
 #define EXIT_CLEAR_MS 500U /* Legs 02 and 05. */
-#define A_BOTTOM_CLEAR_MS 400U /* Leg 04. */
-#define A_EDGE_PAIR_MS 700U /* Maximum gap between valid far echoes. */
-#define A_EDGE_CONFIRM_MM 150 /* Second echo may be closer than the first. */
+#define FAST_CLEAR_MS 400U /* Legs 04, 08, 09. */
+#define EDGE_PAIR_MS 700U /* Maximum gap between valid far echoes. */
+#define EDGE_CONFIRM_MM 150 /* Second echo may be closer than the first. */
 #define BASE_STABLE_MM 8 /* Leg 05: maximum spread of three normal readings. */
 #define BASE_NEAR_MM 300 /* Leg 05: allow a stable near pair after alignment. */
 #define BASE_LOST_GROUPS 4U /* Require sustained loss after acquiring the wall. */
 #define EDGE_SIDE_MIN_MM 100
 #define EXIT_GUARD_MM 155
-#define A_DOWN_GUARD_MM 170 /* Leg 04: react to a closing pair near the board. */
-#define A_DOWN_DROP_MM 4
+#define EDGE_GUARD_MM 170 /* Legs 04, 08, 09: react to a closing pair near the board. */
+#define EDGE_DROP_MM 4
 #define EXIT_SCAN_MIN_MM 190
 #define EXIT_CLOSE_MM 6
 #define EXIT_DRIFT_MM 10
