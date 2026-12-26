@@ -1,0 +1,17 @@
+Objects/
+Listings/
+*.map
+*.lst
+*.dep
+*.uvguix.*
+*.bak
+*.log
+build.txt
+JLinkLog.txt
+JLinkSettings.ini
+route_*.bin
+route_*.jlink
+route_*.csv
+*.zip
+__pycache__/
+Thumbs.db

@@ -1,0 +1,15 @@
+{
+  "description": "期末考试场地俯视图，按照片估算，两组围板远端近似对齐",
+  "unit": "one panel width",
+  "unit_cm": null,
+  "origin": "A upper left corner",
+  "x_positive": "right",
+  "y_positive": "toward camera",
+  "blocked_polygons": {
+    "A": [[0,0],[2,0],[2,4],[1,4],[1,2],[0,2]],
+    "B": [[4.5,0],[5.5,0],[5.5,3],[4.5,3]]
+  },
+  "field_boundary": null,
+  "start": null,
+  "finish": null
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 640" width="760" height="640">
+  <title>期末考试场地俯视图</title>
+  <rect width="760" height="640" fill="white"/>
+  <g font-family="Microsoft YaHei, sans-serif" text-anchor="middle" fill="#233950">
+    <text x="380" y="45" font-size="26" font-weight="bold">期末考试场地俯视图</text>
+    <text x="380" y="80" font-size="16">照片远端</text>
+    <g transform="translate(105 110) scale(100)" stroke="#164661" stroke-width=".05" fill="#d5ebf2">
+      <polygon id="A" points="0,0 2,0 2,4 1,4 1,2 0,2"/>
+      <polygon id="B" points="4.5,0 5.5,0 5.5,3 4.5,3"/>
+      <path d="M1 0V2 M0 1H2 M1 2H2 M1 3H2 M4.5 1H5.5 M4.5 2H5.5" stroke="#97bccb" stroke-width=".012" fill="none"/>
+    </g>
+    <g font-size="22" font-weight="bold">
+      <text x="205" y="166">A</text><text x="605" y="166">B</text>
+    </g>
+    <path d="M318 260H542 M325 253L318 260 325 267 M535 253L542 260 535 267" fill="none" stroke="#217968" stroke-width="2"/>
+    <g fill="#217968" font-size="18">
+      <text x="430" y="242">中间通道</text>
+      <text x="430" y="292">约 2.5 格</text>
+    </g>
+    <text x="380" y="548" font-size="16">拍摄侧</text>
+    <path d="M75 571H685" stroke="#cdd9e0"/>
+    <text x="380" y="608" font-size="17">蓝色为障碍物占地范围　｜　每格边长按一块围板的宽度估算</text>
+  </g>
+</svg>
