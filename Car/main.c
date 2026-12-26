@@ -342,7 +342,8 @@ static const char *run_route(void)
         }
         for (;;) {
             uint32_t now = ticks_ms;
-            int raw, mm, both_empty;
+            int raw, mm, open_pair;
+            int open_mm = wall_mm_left + EDGE_OPENING_MM;
             unsigned settle = (first || !front) ? SERVO_SETTLE_MS : EDGE_SETTLE_MS;
             sample_if_due();
             if (log_failed || log_count >= LOG_LIMIT - 6U) return "LOG LIMIT";
@@ -355,9 +356,8 @@ static const char *run_route(void)
                 if (front) return "WALL MISS";
                 break;
             }
-            /* Beyond A's bottom edge there may be no further side echoes. */
-            if (after_corner && clear_count >= 3 && clear_ms == EXIT_CLEAR_MS &&
-                now - edge_at >= clear_ms) break;
+            /* Beyond an outer corner there may be no further side echoes. */
+            if (follow_edge && clear_count >= 3 && now - edge_at >= clear_ms) break;
             update_boost(now);
             if ((motion == VEER_RIGHT || motion == VEER_LEFT) &&
                 now - steer_at >= (motion == VEER_RIGHT ? EXIT_RIGHT_MS : EXIT_VEER_MS))
@@ -384,7 +384,12 @@ static const char *run_route(void)
                 record(FRONT_MM, raw);
                 return "BLOCKED";
             }
-            both_empty = scan.echo_count == 1 && scan.first_echo < 0 && raw <= 0;
+            open_pair = wall_mm_left > 0 && (raw <= 0 || raw >= open_mm) &&
+                        ((scan.echo_count == 1 &&
+                          (scan.first_echo <= 0 || scan.first_echo >= open_mm)) ||
+                         (scan.echo_count == 2 &&
+                          (scan.first_echo <= 0 || scan.first_echo >= open_mm) &&
+                          (scan.second_echo <= 0 || scan.second_echo >= open_mm)));
             mm = confirmed_echo(&scan, raw);
             if (!mm) continue;
             record(front ? FRONT_MM : LEFT_MM, mm);
@@ -474,8 +479,6 @@ static const char *run_route(void)
                     }
                 }
                 if (!follow_edge || position != EDGE_SERVO_US) continue;
-                if (after_corner && clear_count >= 3 && clear_ms == EXIT_CLEAR_MS &&
-                    mm < 0) continue;
                 if (!wall_mm_left) {
                     if (mm > 0 && mm <= EDGE_NEAR_MM) {
                         if (candidate_mm && mm <= candidate_mm + AGREE_MM &&
@@ -485,15 +488,22 @@ static const char *run_route(void)
                         }
                         candidate_mm = mm;
                     } else candidate_mm = 0;
-                } else if (both_empty || mm >= wall_mm_left + EDGE_OPENING_MM ||
-                           (first_edge && clear_count >= 3 && mm >= wall_mm_left + EXIT_HOLD_MM)) {
-                    /* The recessed face of A gets closer as the rear clears the edge. */
+                } else if (mm < 0 && !open_pair) {
+                    /* Mixed near/missing echoes: neither advance nor reset an active clear window. */
+                    continue;
+                } else if (open_pair || mm >= open_mm ||
+                           (clear_count >= 3 && mm >= wall_mm_left + EXIT_HOLD_MM)) {
+                    int long_leg = first_edge || after_corner || leg_index == 7;
                     if (!clear_count) {
+                        /* Ignore an empty glitch started while turning away in VEER_RIGHT. */
+                        if (mm < 0 && motion == VEER_RIGHT) continue;
                         edge_at = ticks_ms;
-                        clear_ms = (first_edge || after_corner) ? EXIT_CLEAR_MS : EDGE_CLEAR_MS;
+                        clear_ms = EXIT_CLEAR_MS;
                     }
-                    /* Missing echoes alone cannot confirm the short clearance. */
-                    if (clear_count < 3 && both_empty) clear_ms = EDGE_CLEAR_MS;
+                    /* Early on a multi-panel wall, pure missing echoes still use the long guard. */
+                    if (clear_count < 3 && mm < 0 && long_leg &&
+                        ticks_ms - start < EDGE_ARM_MS)
+                        clear_ms = EDGE_CLEAR_MS;
                     if (++clear_count == 3) display_status("CLEARING", 100);
                     if (clear_count >= 3 && ticks_ms - edge_at >= clear_ms) break;
                 } else {
@@ -535,7 +545,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.9 CHECK", 0);
+    display_status("V2.9T CHECK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);

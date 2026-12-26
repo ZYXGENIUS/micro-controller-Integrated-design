@@ -33,14 +33,15 @@
 #define RIGHT_90_MS 1040U /* Run 9 rolling single-wheel turn. */
 #define FIRST_WALL_MM 280
 #define FIRST_RIGHT_MS RIGHT_90_MS
-#define A_DOWN_LEFT_MS 700U /* Legs 02 and 04, rolling left turn. */
+#define A_DOWN_LEFT_MS 700U /* Rolling 90-deg left turn at outer corners. */
 /* Fixed left-facing position for edge and timed legs. Verify on the chassis. */
 #define EDGE_SERVO_US 2300
 #define EDGE_SETTLE_MS 350U
 #define EDGE_NEAR_MM 650
 #define EDGE_OPENING_MM 180
-#define EXIT_HOLD_MM 80 /* Leg 02 only, after three clear readings. */
-#define EXIT_CLEAR_MS 500U /* Legs 02 and 04, from the first of three far readings. */
+#define EXIT_HOLD_MM 80 /* Hold threshold after three clear readings. */
+#define EXIT_CLEAR_MS 500U /* Outer-corner rear clearance from first far/open reading. */
+#define EDGE_ARM_MS 900U /* Multi-panel legs: travel time before empty-only short clear. */
 #define EDGE_SIDE_MIN_MM 100
 #define EXIT_GUARD_MM 155
 #define A_DOWN_GUARD_MM 170 /* Leg 04: react to a closing pair near the board. */
