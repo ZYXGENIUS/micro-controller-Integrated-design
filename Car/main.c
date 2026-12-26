@@ -304,7 +304,8 @@ static const char *run_route(void)
         uint32_t steer_at = 0;
         uint32_t start = ticks_ms, progress_at = start;
         int reference_mm = 0;
-        int follow_edge = leg->guide == LEFT_EDGE;
+        int edge_back = leg->guide == LEFT_EDGE_BACK;
+        int follow_edge = leg->guide == LEFT_EDGE || edge_back;
         int front = leg->guide == FRONT_WALL;
         int target = front ? SERVO_CENTER_US : EDGE_SERVO_US;
         int wall_mm_left = 0, candidate_mm = 0;
@@ -493,12 +494,13 @@ static const char *run_route(void)
                     continue;
                 } else if (open_pair || mm >= open_mm ||
                            (clear_count >= 3 && mm >= wall_mm_left + EXIT_HOLD_MM)) {
-                    int long_leg = first_edge || after_corner || leg_index == 7;
+                    int long_leg = first_edge || after_corner || leg_index == 5 ||
+                                   leg_index == 7 || leg_index == 9;
                     if (!clear_count) {
                         /* Ignore an empty glitch started while turning away in VEER_RIGHT. */
                         if (mm < 0 && motion == VEER_RIGHT) continue;
                         edge_at = ticks_ms;
-                        clear_ms = EXIT_CLEAR_MS;
+                        clear_ms = edge_back ? 0U : EXIT_CLEAR_MS;
                     }
                     /* Early on a multi-panel wall, pure missing echoes still use the long guard. */
                     if (clear_count < 3 && mm < 0 && long_leg &&
@@ -509,12 +511,43 @@ static const char *run_route(void)
                 } else {
                     if (clear_count >= 3) display_status("WALL", 100);
                     clear_count = 0;
+                    if (mm > 0 && mm <= EDGE_NEAR_MM &&
+                        mm >= wall_mm_left - WALL_TRACK_DIFF_MM &&
+                        mm <= wall_mm_left + WALL_TRACK_DIFF_MM) {
+                        wall_mm_left = (wall_mm_left * 3 + mm) / 4;
+                    }
                 }
             }
         }
+        if (edge_back) {
+            unsigned back_ms = (leg_index == 5U) ? A_UP_BACK_MS : B_UP_BACK_MS;
+            record(EDGE_TURN, left_mm);
+            apply_drive(STOP, 0);
+            start = ticks_ms;
+            while (ticks_ms - start < BACK_PAUSE_MS) {
+                sample_if_due();
+                if (log_failed || log_count >= LOG_LIMIT - 6U) return "LOG LIMIT";
+            }
+            apply_drive(REVERSE, 100);
+            start = ticks_ms;
+            shown = motion;
+            display_status(label[motion], 100);
+            while (ticks_ms - start < back_ms) {
+                sample_if_due();
+                if (log_failed || log_count >= LOG_LIMIT - 6U) return "LOG LIMIT";
+            }
+            apply_drive(STOP, 0);
+            start = ticks_ms;
+            while (ticks_ms - start < BACK_PAUSE_MS) {
+                sample_if_due();
+                if (log_failed || log_count >= LOG_LIMIT - 6U) return "LOG LIMIT";
+            }
+        }
         if (leg->turn == STOP) return "END";
-        record(follow_edge ? EDGE_TURN : (front ? WALL_TURN : TIME_TURN),
-               front ? center_mm : left_mm);
+        if (!edge_back) {
+            record(follow_edge ? EDGE_TURN : (front ? WALL_TURN : TIME_TURN),
+                   front ? center_mm : left_mm);
+        }
         apply_drive(leg->turn, 100);
         start = ticks_ms;
         shown = motion;
@@ -545,7 +578,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.9T CHECK", 0);
+    display_status("V2.9T2 CHK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);

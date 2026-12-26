@@ -12,7 +12,7 @@ typedef enum {
     VEER_RIGHT
 } Motion;
 
-typedef enum { FRONT_WALL, LEFT_EDGE, LEFT_TIMED } Guide;
+typedef enum { FRONT_WALL, LEFT_EDGE, LEFT_TIMED, LEFT_EDGE_BACK } Guide;
 
 typedef struct {
     const char *name;

@@ -42,6 +42,10 @@
 #define EXIT_HOLD_MM 80 /* Hold threshold after three clear readings. */
 #define EXIT_CLEAR_MS 500U /* Outer-corner rear clearance from first far/open reading. */
 #define EDGE_ARM_MS 900U /* Multi-panel legs: travel time before empty-only short clear. */
+#define WALL_TRACK_DIFF_MM 50 /* Smoothly track gradual drift along long walls without tracking jumps. */
+#define BACK_PAUSE_MS 100U /* Short stop before/after reversing to the axis. */
+#define A_UP_BACK_MS 850U /* Leg 06: back up from A top edge to channel axis. */
+#define B_UP_BACK_MS 850U /* Leg 10: back up from B top edge to finish axis. */
 #define EDGE_SIDE_MIN_MM 100
 #define EXIT_GUARD_MM 155
 #define A_DOWN_GUARD_MM 170 /* Leg 04: react to a closing pair near the board. */
