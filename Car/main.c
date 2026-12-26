@@ -355,6 +355,9 @@ static const char *run_route(void)
                 if (front) return "WALL MISS";
                 break;
             }
+            /* Beyond A's bottom edge there may be no further side echoes. */
+            if (after_corner && clear_count >= 3 && clear_ms == EXIT_CLEAR_MS &&
+                now - edge_at >= clear_ms) break;
             update_boost(now);
             if ((motion == VEER_RIGHT || motion == VEER_LEFT) &&
                 now - steer_at >= (motion == VEER_RIGHT ? EXIT_RIGHT_MS : EXIT_VEER_MS))
@@ -471,6 +474,8 @@ static const char *run_route(void)
                     }
                 }
                 if (!follow_edge || position != EDGE_SERVO_US) continue;
+                if (after_corner && clear_count >= 3 && clear_ms == EXIT_CLEAR_MS &&
+                    mm < 0) continue;
                 if (!wall_mm_left) {
                     if (mm > 0 && mm <= EDGE_NEAR_MM) {
                         if (candidate_mm && mm <= candidate_mm + AGREE_MM &&
@@ -485,7 +490,7 @@ static const char *run_route(void)
                     /* The recessed face of A gets closer as the rear clears the edge. */
                     if (!clear_count) {
                         edge_at = ticks_ms;
-                        clear_ms = first_edge ? EXIT_CLEAR_MS : EDGE_CLEAR_MS;
+                        clear_ms = (first_edge || after_corner) ? EXIT_CLEAR_MS : EDGE_CLEAR_MS;
                     }
                     /* Missing echoes alone cannot confirm the short clearance. */
                     if (clear_count < 3 && both_empty) clear_ms = EDGE_CLEAR_MS;
@@ -530,7 +535,7 @@ int main(void)
         display_status("RESET RUN", 0);
         for (;;) {}
     }
-    display_status("V2.8 CHECK", 0);
+    display_status("V2.9 CHECK", 0);
     for (i = 0; i < 30; ++i) {
         display_range(1, range_mm());
         wait_ms(100);
